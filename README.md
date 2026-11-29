@@ -7,6 +7,9 @@ Release: [Nov 20, 2026 – DELETING WHERE](https://docs.snowflake.com/en/release
 · Docs: [INSERT](https://docs.snowflake.com/en/sql-reference/sql/insert)
 · [Custom incrementalization](https://docs.snowflake.com/en/user-guide/dynamic-tables/custom-incrementalization)
 
+
+<img width="1672" height="941" alt="Replace Only What Changed Infographic" src="https://github.com/user-attachments/assets/ad959bb7-fdf4-4c96-9f12-3369369d517e" />
+
 ## What you'll run
 
 | # | File | What it shows |
