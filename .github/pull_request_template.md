@@ -1,0 +1,3 @@
+- [ ] `python tests/test_lint.py` passes
+- [ ] `python tests/run_all.py` passes and `results/` is updated
+- [ ] Article numbers still match `results/test_results.md`

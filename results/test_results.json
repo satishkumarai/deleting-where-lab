@@ -1,0 +1,748 @@
+{
+  "meta": {
+    "run_at": "2026-11-29T10:09:47+00:00",
+    "region": "AWS_AP_NORTHEAST_1",
+    "snowflake_version": "10.42.104",
+    "assertions": 32,
+    "passed": 32,
+    "failed": 0,
+    "setup_failures": 0
+  },
+  "results": [
+    {
+      "file": "99_cleanup.sql",
+      "sql": "USE ROLE ACCOUNTADMIN",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "99_cleanup.sql",
+      "sql": "DROP DATABASE IF EXISTS SC_DW_LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "99_cleanup.sql",
+      "sql": "DROP ROLE IF EXISTS SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "00_setup.sql",
+      "sql": "CREATE DATABASE IF NOT EXISTS SC_DW_LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "00_setup.sql",
+      "sql": "CREATE SCHEMA IF NOT EXISTS SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "00_setup.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "00_setup.sql",
+      "sql": "USE WAREHOUSE COMPUTE_WH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "00_setup.sql",
+      "sql": "CREATE OR REPLACE TABLE daily_sales (sale_day DATE, store_id INT, revenue NUMBER(10,2))",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "00_setup.sql",
+      "sql": "INSERT INTO daily_sales VALUES",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "00_setup.sql",
+      "sql": "SELECT COUNT(*) FROM daily_sales",
+      "expect": "[(5,)]",
+      "passed": true,
+      "detail": "got=[(5,)]"
+    },
+    {
+      "file": "01_old_way_delete_insert.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "01_old_way_delete_insert.sql",
+      "sql": "BEGIN",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "01_old_way_delete_insert.sql",
+      "sql": "DELETE FROM daily_sales WHERE sale_day = '2026-11-02'",
+      "expect": "[(3,)]",
+      "passed": true,
+      "detail": "got=[(3,)]"
+    },
+    {
+      "file": "01_old_way_delete_insert.sql",
+      "sql": "INSERT INTO daily_sales VALUES ('2026-11-02', 1, 111), ('2026-11-02', 2, 211)",
+      "expect": "[(2,)]",
+      "passed": true,
+      "detail": "got=[(2,)]"
+    },
+    {
+      "file": "01_old_way_delete_insert.sql",
+      "sql": "COMMIT",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "01_old_way_delete_insert.sql",
+      "sql": "SELECT sale_day, COUNT(*) FROM daily_sales GROUP BY 1 ORDER BY 1",
+      "expect": "[(date(2026,11,1), 2), (date(2026,11,2), 2)]",
+      "passed": true,
+      "detail": "got=[(datetime.date(2026, 11, 1), 2), (datetime.date(2026, 11, 2), 2)]"
+    },
+    {
+      "file": "02_deleting_where.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "02_deleting_where.sql",
+      "sql": "INSERT OVERWRITE INTO daily_sales",
+      "expect": "[(2, 3)]",
+      "passed": true,
+      "detail": "got=[(2, 3)]"
+    },
+    {
+      "file": "02_deleting_where.sql",
+      "sql": "SELECT sale_day, COUNT(*), SUM(revenue) FROM daily_sales GROUP BY 1 ORDER BY 1",
+      "expect": "[(date(2026,11,1), 2, Decimal('300.00')), (date(2026,11,2), 3, Decimal('636.00'))]",
+      "passed": true,
+      "detail": "got=[(datetime.date(2026, 11, 1), 2, Decimal('300.00')), (datetime.date(2026, 11, 2), 3, Decimal('636.00'))]"
+    },
+    {
+      "file": "03_using_delta.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "03_using_delta.sql",
+      "sql": "CREATE OR REPLACE TABLE sales_corrections (sale_day DATE, store_id INT, revenue NUMBER(10,",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "03_using_delta.sql",
+      "sql": "INSERT INTO sales_corrections VALUES ('2026-11-02', 1, 999), ('2026-11-02', 3, 333)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "03_using_delta.sql",
+      "sql": "INSERT OVERWRITE INTO daily_sales AS tgt",
+      "expect": "[(2, 2)]",
+      "passed": true,
+      "detail": "got=[(2, 2)]"
+    },
+    {
+      "file": "03_using_delta.sql",
+      "sql": "SELECT store_id, revenue FROM daily_sales WHERE sale_day = '2026-11-02' ORDER BY 1",
+      "expect": "[(1, Decimal('999.00')), (2, Decimal('212.00')), (3, Decimal('333.00'))]",
+      "passed": true,
+      "detail": "got=[(1, Decimal('999.00')), (2, Decimal('212.00')), (3, Decimal('333.00'))]"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "CREATE OR REPLACE TABLE trap_t (id INT, grp VARCHAR, v INT) CHANGE_TRACKING = TRUE",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT INTO trap_t VALUES (1,'a',10), (2,'b',20), (3,NULL,30)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT OVERWRITE INTO trap_t DELETING WHERE grp = 'a' SELECT 1,'a',11",
+      "expect": "syntax error",
+      "passed": true,
+      "detail": "001003 (42000): SQL compilation error:\nsyntax error line 1 at position 44 unexpected 'grp'.\nsyntax error line 1 at position 54 unexpected 'SELECT'."
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT INTO trap_t DELETING WHERE (grp = 'a') SELECT 1,'a',11",
+      "expect": "unexpected 'DELETING'",
+      "passed": true,
+      "detail": "001003 (42000): SQL compilation error:\nsyntax error line 1 at position 19 unexpected 'DELETING'."
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT OVERWRITE INTO trap_t AS t USING (SELECT 1 AS id) d DELETING WHERE (t.id = d.id) SE",
+      "expect": "invalid identifier 'D.ID'",
+      "passed": true,
+      "detail": "000904 (42000): SQL compilation error: error line 1 at position 82\ninvalid identifier 'D.ID'"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT OVERWRITE INTO trap_t DELETING WHERE (grp <> 'a') SELECT 9,'z',90 WHERE FALSE",
+      "expect": "[(1, 0)]",
+      "passed": true,
+      "detail": "got=[(1, 0)]"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT OVERWRITE INTO trap_t DELETING WHERE (id = 1) SELECT 1,'a',11 UNION ALL SELECT 1,'a",
+      "expect": "[(1, 2)]",
+      "passed": true,
+      "detail": "got=[(1, 2)]"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "SELECT id, v FROM trap_t ORDER BY id, v",
+      "expect": "[(1, 11), (1, 11), (3, 30)]",
+      "passed": true,
+      "detail": "got=[(1, 11), (1, 11), (3, 30)]"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT OVERWRITE INTO trap_t DELETING WHERE (id = 3) SELECT 3, 'c', 'not_a_number'",
+      "expect": "is not recognized",
+      "passed": true,
+      "detail": "100038 (22018): DML operation to table TRAP_T failed on column V with error: Numeric value 'not_a_number' is not recognized"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "SELECT COUNT(*) FROM trap_t WHERE id = 3",
+      "expect": "[(1,)]",
+      "passed": true,
+      "detail": "got=[(1,)]"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "CREATE OR REPLACE STREAM trap_s ON TABLE trap_t",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "INSERT OVERWRITE INTO trap_t DELETING WHERE (id = 3) SELECT 3, NULL, 31",
+      "expect": "[(1, 1)]",
+      "passed": true,
+      "detail": "got=[(1, 1)]"
+    },
+    {
+      "file": "04_traps.sql",
+      "sql": "SELECT METADATA$ACTION, METADATA$ISUPDATE FROM trap_s ORDER BY 1",
+      "expect": "[('DELETE', False), ('INSERT', False)]",
+      "passed": true,
+      "detail": "got=[('DELETE', False), ('INSERT', False)]"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE ROLE ACCOUNTADMIN",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "CREATE ROLE IF NOT EXISTS SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "GRANT USAGE ON DATABASE SC_DW_LAB TO ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "GRANT USAGE ON SCHEMA SC_DW_LAB.LAB TO ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "GRANT USAGE ON WAREHOUSE COMPUTE_WH TO ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "GRANT SELECT, INSERT ON TABLE daily_sales TO ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "REVOKE DELETE ON TABLE daily_sales FROM ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "SET me = CURRENT_USER()",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "GRANT ROLE SC_DW_LAB_WRITER TO USER IDENTIFIER($me)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE SECONDARY ROLES NONE",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "INSERT OVERWRITE INTO daily_sales DELETING WHERE (store_id = 3) SELECT '2026-11-02', 3, 30",
+      "expect": "must have DELETE granted",
+      "passed": true,
+      "detail": "003001 (42501): SQL access control error:\nInsufficient privileges to operate on table 'DAILY_SALES'. Your primary role SC_DW_LAB_WRITER must have DELETE granted on TABLE SC_DW_LAB.LAB.DAILY_SALES."
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE ROLE ACCOUNTADMIN",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "GRANT DELETE ON TABLE daily_sales TO ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE ROLE SC_DW_LAB_WRITER",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "INSERT OVERWRITE INTO daily_sales DELETING WHERE (store_id = 3) SELECT '2026-11-02', 3, 30",
+      "expect": "[(1, 1)]",
+      "passed": true,
+      "detail": "got=[(1, 1)]"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "TRUNCATE TABLE daily_sales",
+      "expect": "must have TRUNCATE granted",
+      "passed": true,
+      "detail": "003001 (42501): SQL access control error:\nInsufficient privileges to operate on table 'DAILY_SALES'. Your primary role SC_DW_LAB_WRITER must have TRUNCATE granted on TABLE SC_DW_LAB.LAB.DAILY_SALES."
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE ROLE ACCOUNTADMIN",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "05_privileges.sql",
+      "sql": "USE SECONDARY ROLES ALL",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "CREATE OR REPLACE TABLE facts (fact_key INT NOT NULL, audience VARCHAR, amount INT)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "CREATE OR REPLACE TABLE dim1 (dim1_key INT NOT NULL, audience VARCHAR)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "CREATE OR REPLACE TABLE dim2 (dim2_key INT NOT NULL, audience VARCHAR)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "INSERT INTO facts VALUES (1,'broad',100),(2,'broad',200),(3,'broad',300),(4,'broad',400)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "INSERT INTO dim1 VALUES (10,'broad'),(11,'broad'),(12,'narrow')",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "INSERT INTO dim2 VALUES (20,'broad'),(21,'broad'),(22,'narrow')",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "CREATE OR REPLACE DYNAMIC TABLE dt_fact_audiences (fact_key INT, dim1_key INT, dim2_key IN",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_fact_audiences SUSPEND",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_fact_audiences REFRESH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "SELECT COUNT(*) FROM dt_fact_audiences",
+      "expect": "[(16,)]",
+      "passed": true,
+      "detail": "got=[(16,)]"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "UPDATE facts SET audience = 'narrow', amount = 150 WHERE fact_key = 1",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "UPDATE facts SET audience = 'none' WHERE fact_key = 2",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "DELETE FROM facts WHERE fact_key = 3",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_fact_audiences REFRESH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "06_ci_dt_fanout.sql",
+      "sql": "SELECT fact_key, COUNT(*) FROM dt_fact_audiences GROUP BY 1 ORDER BY 1",
+      "expect": "[(1, 1), (4, 4)]",
+      "passed": true,
+      "detail": "got=[(1, 1), (4, 4)]"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "CREATE OR REPLACE TABLE events (event_id INT, event_day DATE, amount NUMBER(10,2))",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "INSERT INTO events VALUES (1,'2026-11-01',10),(2,'2026-11-01',5),(3,'2026-11-02',7),(4,'20",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "CREATE OR REPLACE DYNAMIC TABLE dt_daily_revenue (event_day DATE, revenue NUMBER(18,2), ev",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_daily_revenue SUSPEND",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_daily_revenue REFRESH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "SELECT event_day, revenue FROM dt_daily_revenue ORDER BY 1",
+      "expect": "[(date(2026,11,1), Decimal('15.00')), (date(2026,11,2), Decimal('7.00')), (date(2026,11,3), Decimal('1.00'))]",
+      "passed": true,
+      "detail": "got=[(datetime.date(2026, 11, 1), Decimal('15.00')), (datetime.date(2026, 11, 2), Decimal('7.00')), (datetime.date(2026, 11, 3), Decimal('1.00'))]"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "INSERT INTO events VALUES (5, '2026-11-01', 100)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "DELETE FROM events WHERE event_id = 4",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_daily_revenue REFRESH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "07_ci_dt_late_data.sql",
+      "sql": "SELECT event_day, revenue, event_count FROM dt_daily_revenue ORDER BY 1",
+      "expect": "[(date(2026,11,1), Decimal('115.00'), 3), (date(2026,11,2), Decimal('7.00'), 1)]",
+      "passed": true,
+      "detail": "got=[(datetime.date(2026, 11, 1), Decimal('115.00'), 3), (datetime.date(2026, 11, 2), Decimal('7.00'), 1)]"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "CREATE OR REPLACE TABLE plain_src (id INT)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "INSERT INTO plain_src VALUES (1),(2),(3)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "CREATE OR REPLACE DYNAMIC TABLE dt_wipe (id INT)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_wipe SUSPEND",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_wipe REFRESH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "INSERT INTO plain_src VALUES (4)",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_wipe REFRESH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "SELECT LISTAGG(id, ',') FROM dt_wipe",
+      "expect": "[('4',)]",
+      "passed": true,
+      "detail": "got=[('4',)]"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "CREATE OR REPLACE DYNAMIC TABLE dt_bad (id INT) TARGET_LAG = '30 minutes' WAREHOUSE = COMP",
+      "expect": "SELF cannot be used with CHANGES clause",
+      "passed": true,
+      "detail": "002854 (0A000): SQL compilation error: SELF cannot be used with CHANGES clause in REFRESH USING."
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "DELETE FROM dt_fact_audiences WHERE fact_key = 4",
+      "expect": "[(4,)]",
+      "passed": true,
+      "detail": "got=[(4,)]"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_fact_audiences REFRESH",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "SELECT COUNT(*) FROM dt_fact_audiences",
+      "expect": "[(1,)]",
+      "passed": true,
+      "detail": "got=[(1,)]"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "CREATE OR REPLACE DYNAMIC TABLE dt_select_based TARGET_LAG = '30 minutes' WAREHOUSE = COMP",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "ALTER DYNAMIC TABLE dt_select_based SUSPEND",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "08_ci_dt_traps.sql",
+      "sql": "DELETE FROM dt_select_based WHERE id = 1",
+      "expect": "Invalid Operation DELETE on Dynamic Table",
+      "passed": true,
+      "detail": "002706 (23001): SQL Compilation error: Invalid Operation DELETE on Dynamic Table"
+    },
+    {
+      "file": "09_monitoring.sql",
+      "sql": "USE SCHEMA SC_DW_LAB.LAB",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "file": "09_monitoring.sql",
+      "sql": "SELECT COUNT(*) FROM TABLE(INFORMATION_SCHEMA.DYNAMIC_TABLE_REFRESH_HISTORY(",
+      "expect": "[(0,)]",
+      "passed": true,
+      "detail": "got=[(0,)]"
+    },
+    {
+      "file": "09_monitoring.sql",
+      "sql": "SELECT DISTINCT refresh_action FROM TABLE(INFORMATION_SCHEMA.DYNAMIC_TABLE_REFRESH_HISTORY",
+      "expect": "[('CUSTOM_INCREMENTAL',)]",
+      "passed": true,
+      "detail": "got=[('CUSTOM_INCREMENTAL',)]"
+    },
+    {
+      "file": "09_monitoring.sql",
+      "sql": "SELECT statistics FROM TABLE(INFORMATION_SCHEMA.DYNAMIC_TABLE_REFRESH_HISTORY(",
+      "expect": null,
+      "passed": true,
+      "detail": "ok"
+    }
+  ]
+}
