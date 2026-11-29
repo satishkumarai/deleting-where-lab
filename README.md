@@ -49,3 +49,11 @@ Lab dynamic tables are `SUSPEND`ed right after creation and refreshed manually, 
 ## Last verified
 See `results/test_results.md`: region, Snowflake version and timestamp of the committed run.
 Re-run after each Snowflake release; behavior marked "observed" may change.
+
+## GitHub Repository
+
+[GitHub Repository — deleting-where-lab](https://github.com/satishkumarai/deleting-where-lab)
+
+The repository contains the complete SQL scripts, Dynamic Table examples, tests, monitoring queries, and verification notes used in this article.
+
+If you find this project useful, please consider giving the repository a ⭐ **Star** on GitHub. It helps others discover the project and supports continued practical Snowflake open-source work.
